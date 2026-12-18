@@ -60,10 +60,10 @@ The seconds parameters are doubles, so pass `30.0` rather than `30`.
 ## Run
 
 Install ros2_pulse (0.7.0 or newer, which added `/diagnostics`) on Humble,
-Jazzy or Kilted:
+Jazzy or Kilted, and `demo_nodes_cpp` for the listener in shell 4:
 
 ```bash
-sudo apt install ros-$ROS_DISTRO-ros2-pulse
+sudo apt install ros-$ROS_DISTRO-ros2-pulse ros-$ROS_DISTRO-demo-nodes-cpp
 ```
 
 If apt still has an older version, build it
@@ -82,7 +82,7 @@ Then, each in its own shell sharing one ROS 2 environment, from the repo root:
 
 ```bash
 # 1. Continuous recording -> ./record
-ros2 bag record --all --storage mcap --output ./record
+ros2 bag record --all --storage mcap --storage-preset-profile fastwrite --output ./record
 
 # 2. clipper, tailing ./record, writing clips to ./clipped
 clipper tail --record-dir ./record --out-dir ./clipped --clip-compression zstd
@@ -103,6 +103,10 @@ ros2 run ros2_pulse pulse_bridge --ros-args \
 python3 examples/ros2-pulse-trigger/pulse_trigger.py --ros-args \
   -p preroll_s:=30.0 -p postroll_s:=10.0
 ```
+
+`fastwrite` puts every message on disk as it arrives. At this data rate the
+default profile does not flush in time, and the clip comes out empty;
+[`continuous/`](../continuous/README.md#--storage-preset-profile) has the trade-off.
 
 To see it fire, stop the publisher in shell 3 with Ctrl-C. Within a window the
 listener's `/chatter` rate drops to 0, the bridge turns
